@@ -2,6 +2,12 @@
 
 암흑의 군주가 이끄는 외계 녹스 군단에 맞서는 아트라 7종족 연합군의 랜덤 소환 + 3개 합성 타워 디펜스 모바일 게임. 개인용, 오프라인 플레이, 인터넷은 업데이트에만 사용.
 
+## 주요 기능
+
+- 빈 칸에서 타워를 무작위로 소환하고 같은 타워 3개를 승급합니다.
+- 웨이브와 보스에 맞춰 타워를 배치하고, 도전·강화·미션으로 판 안의 전력을 키웁니다.
+- 웹 개발 서버, 한 파일 테스트판, Android APK로 실행할 수 있습니다.
+
 ## 실행 방법
 
 필요한 것: **Node.js 22.12 이상**, npm, Python 3 (데이터 검사용). E2E 테스트는 Playwright용 Chromium이 필요하다.
@@ -28,7 +34,7 @@ npm start           # 게임 실행 (= npm run dev) → 브라우저에서 http:
 | `npm run e2e` | Playwright 스모크 테스트 (휴대폰 뷰포트 412×915), 스크린샷은 `test-results/screens/` |
 | `npm run screens` | E2E + 문서용 스크린샷 갱신 (`docs/screens/M{n}.png`) |
 | `npm run replays` | 리플레이 `tests/replays/*.json` 다시 만들기 (규칙·수치를 일부러 바꿨을 때만, M3-12) |
-| `npm run sim` | 헤드리스 밸런스 시뮬레이터 (M11에서 구현, 지금은 자리만) |
+| `npm run sim` | 안내와 인자만 출력하는 자리표시자. 봇 검사는 `npm run bot` |
 
 완료 조건 (커밋 전): `npm test && npm run check && npm run build && npm run e2e`
 
@@ -81,6 +87,15 @@ bash android/build-apk.sh /tmp/randomtd-sdk android-build/Random-TD-unsigned.apk
 APK·키 저장소는 저장소에 넣지 않는다 (`.gitignore`: `android-build/`·`android-release/`·`downloads/`·`*.apk`·`*.keystore`·`*.jks`·`*.p12`).
 
 ## 문서
+
+| 경로 | 역할 |
+|---|---|
+| `index.html`, `src/`, `public/` | 웹 진입점, 게임 코드와 데이터, 정적 자산 |
+| `tools/`, `tests/`, `e2e/` | 빌드·데이터 도구, 단위·통합·브라우저 검사 |
+| `android/`, `.github/workflows/` | APK 래퍼와 자동 빌드 |
+| `docs/` | 설계·운영 문서 |
+
+Windows에서 `npm run check`를 실행할 때는 터미널에서 `python3` 명령이 실행되어야 합니다. `bot`처럼 환경 변수를 명령 앞에 붙이는 npm 스크립트는 Bash를 npm 스크립트 셸로 사용하는 환경에서 실행합니다.
 
 | 문서 | 내용 |
 |------|------|
