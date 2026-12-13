@@ -145,11 +145,13 @@ jobs:
           name: android-unsigned-v${{ steps.version.outputs.version }}
           path: android-build/*.apk
           if-no-files-found: error
+          retention-days: 3
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-notes-v${{ steps.version.outputs.version }}
           path: release-notes/notes.md
           if-no-files-found: error
+          retention-days: 3
 
   sign:
     needs: build
@@ -251,6 +253,7 @@ jobs:
           name: android-release-v${{ needs.build.outputs.version }}
           path: android-release/
           if-no-files-found: error
+          retention-days: 3
 
   publish:
     needs: [build, sign]
