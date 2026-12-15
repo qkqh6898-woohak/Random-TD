@@ -34,6 +34,7 @@ import { setBackHandler } from '../../ui/nativeBack';
 import { baseFeedbackInfo, createSceneFeedback } from '../feedbackInfo';
 import { effectsOff, saveEffectsOff } from '../effects';
 import { MATCH_SETTING_GROUPS, type MatchSettingGroupId } from '../../meta/settings';
+import { pendingVersion } from '../../update/updateModel';
 
 interface TitleTower {
   towerId: string;
@@ -141,8 +142,17 @@ export class BootScene extends Phaser.Scene {
     const progress = this.ctx.progress;
     if (progress) {
       const audio = this.ctx.audio;
+      const update = this.ctx.update;
       const lobby = createLobbyScreen({
         version: `v${this.ctx.version}`,
+        // 앱 안 업데이트: [나중에]로 닫은 새 버전을 로비 메뉴에서 다시 연다 (다리가 없는 브라우저는 표시 없음)
+        update: update
+          ? {
+              pending: () => pendingVersion(update.state),
+              subscribe: (fn) => update.subscribe(() => fn()),
+              open: () => update.reopen(),
+            }
+          : undefined,
         data: this.ctx.data,
         progress,
         keyArt,

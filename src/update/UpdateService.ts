@@ -98,6 +98,11 @@ export class UpdateService {
     this.dispatch({ type: 'later' });
   }
 
+  /** 로비 '새 버전' 표시를 누름: 닫았던 새 버전 창을 다시 연다 (창은 타이틀에서만 뜬다) */
+  reopen(): void {
+    this.dispatch({ type: 'reopen' });
+  }
+
   /** 내려받는 중 [취소] (자바가 받던 파일을 지운다) */
   cancel(): void {
     const k = this.current.kind;

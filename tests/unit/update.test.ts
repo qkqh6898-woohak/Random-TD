@@ -12,6 +12,7 @@ import {
   errorMessage,
   formatMb,
   parseNativeEvent,
+  pendingVersion,
   progressPercent,
   reduceUpdate,
   type NativeUpdateEvent,
@@ -154,6 +155,25 @@ describe('상태 기계 (reduceUpdate)', () => {
     expect(reduceUpdate(dl, { type: 'later' })).toBe(dl);
   });
 
+  it('닫은 새 버전은 pending으로 남고 reopen으로 다시 available (V2 업데이트 표시)', () => {
+    const avail: UpdateState = { kind: 'available', offer: OFFER };
+    const later = reduceUpdate(avail, { type: 'later' });
+    expect(later).toEqual({ kind: 'dismissed', pending: OFFER });
+    expect(pendingVersion(later)).toBe(OFFER.version);
+    expect(reduceUpdate(later, { type: 'reopen' })).toEqual({ kind: 'available', offer: OFFER });
+    // 받는 중 취소·설치 화면 닫기도 다시 열 수 있다
+    const dl: UpdateState = { kind: 'downloading', offer: OFFER, received: 1, total: 2 };
+    expect(pendingVersion(reduceUpdate(dl, { type: 'cancel' }))).toBe(OFFER.version);
+    const inst: UpdateState = { kind: 'installing', offer: OFFER, confirm: true };
+    expect(pendingVersion(reduceUpdate(inst, { type: 'later' }))).toBe(OFFER.version);
+    // 새 버전이 없던 닫힘·다른 상태에서는 reopen이 아무것도 하지 않는다
+    const plain: UpdateState = { kind: 'dismissed' };
+    expect(reduceUpdate(plain, { type: 'reopen' })).toBe(plain);
+    expect(reduceUpdate(avail, { type: 'reopen' })).toBe(avail);
+    expect(pendingVersion(avail)).toBeNull();
+    expect(pendingVersion(reduceUpdate({ kind: 'error', code: 'network', during: 'update' }, { type: 'later' }))).toBeNull();
+  });
+
   it('맞지 않는 때 온 사건은 무시 (확인 전 available, 받기 전 verifying, 두 번째 check)', () => {
     expect(reduceUpdate(idle, native({ type: 'available', ...OFFER }))).toBe(idle);
     const avail: UpdateState = { kind: 'available', offer: OFFER };
@@ -228,6 +248,19 @@ describe('UpdateService (가짜 다리)', () => {
     b.service.later();
     expect(b.bridge.calls).toEqual(['check']);
     expect(b.service.state.kind).toBe('dismissed');
+  });
+
+  it('[나중에] 뒤 reopen → 창 상태 available, 다리는 다시 부르지 않는다', () => {
+    const { bridge, host, service } = setup();
+    service.checkOnce();
+    host.__rtdUpdate?.({ type: 'available', ...OFFER });
+    service.later();
+    const seen: string[] = [];
+    service.subscribe((s) => seen.push(s.kind));
+    service.reopen();
+    expect(service.state).toEqual({ kind: 'available', offer: OFFER });
+    expect(seen).toEqual(['available']);
+    expect(bridge.calls).toEqual(['check']);
   });
 
   it('모양이 틀린 사건은 무시한다', () => {

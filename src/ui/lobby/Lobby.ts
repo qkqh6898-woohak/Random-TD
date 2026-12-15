@@ -22,7 +22,7 @@
 import { h } from '../dom';
 import { GRADE_NAMES } from '../../data/grades';
 import { assetUrl } from '../../assets';
-import { createButton, createGradeCard, createNumberBadge, createPopup, createUpgradeArrow, createCurrencyBar, createIcon, createProgress, formatCompactNumber, loadDesignFont, type DesignIcon } from '../design-system';
+import { createButton, createNotificationDot, createGradeCard, createNumberBadge, createPopup, createUpgradeArrow, createCurrencyBar, createIcon, createProgress, formatCompactNumber, loadDesignFont, type DesignIcon } from '../design-system';
 import { availableSpeeds, nextSpeed } from '../hud/speed';
 import './lobbyV2.css';
 import './heroesV2.css';
@@ -90,8 +90,20 @@ export interface LobbySettings {
   onMatchReset?: (id: MatchSettingGroupId, on: boolean) => void;
 }
 
+/** 앱 안 업데이트(U-1)의 '새 버전' 표시 — [나중에]로 닫은 새 버전이 있으면 메뉴 단추에 빨간 점 + 메뉴 맨 위 항목 (V2 마무리) */
+export interface LobbyUpdateNotice {
+  /** 닫았던 새 버전 ('0.1.24') · 없으면 null */
+  pending(): string | null;
+  /** 업데이트 상태가 바뀌면 부른다 → 표시를 다시 그림. 돌려준 함수로 그만 듣는다 */
+  subscribe(fn: () => void): () => void;
+  /** 업데이트 창을 다시 연다 */
+  open(): void;
+}
+
 export interface LobbyOptions {
   version: string;
+  /** 안드로이드 앱(자바 다리가 있을 때)만 — 브라우저는 없음 */
+  update?: LobbyUpdateNotice;
   data: GameData;
   progress: ProgressStore;
   keyArt?: boolean;
@@ -492,6 +504,29 @@ export function createLobbyScreen(opts: LobbyOptions): LobbyView {
   menuDlg.dialog.id = 'lobby-menu-dialog';
   menuDlg.dialog.addEventListener('close', () => { menuButton.setAttribute('aria-expanded', 'false'); if (!el.querySelector('dialog[open]')) menuButton.focus(); });
   const menuItems: HTMLElement[] = [];
+  // 앱 안 업데이트: [나중에]로 닫은 새 버전 → 메뉴 단추 빨간 점 + 메뉴 맨 위 '새 버전' 항목 (누르면 업데이트 창을 다시 연다)
+  const updateDot = createNotificationDot(false);
+  menuButton.append(updateDot);
+  const updateItem = opts.update
+    ? createButton({ label: '새 버전 받기', icon: 'upgrade', variant: 'primary', onClick: () => { menuDlg.dialog.close(); opts.update?.open(); } })
+    : null;
+  if (updateItem) {
+    updateItem.dataset.action = 'app-update';
+    updateItem.setAttribute('aria-haspopup', 'dialog');
+    menuItems.push(updateItem);
+  }
+  function renderUpdateNotice(): void {
+    const v = opts.update?.pending() ?? null;
+    updateDot.hidden = v === null;
+    menuButton.setAttribute('aria-label', v === null ? '메뉴' : `메뉴 · 새 버전 v${v}`);
+    if (!updateItem) return;
+    updateItem.hidden = v === null;
+    const label = updateItem.querySelector('.rtd-button-label');
+    if (label) label.textContent = v === null ? '새 버전 받기' : `새 버전 v${v} 받기`;
+    updateItem.setAttribute('aria-label', v === null ? '새 버전 받기' : `새 버전 v${v} 받기`);
+  }
+  renderUpdateNotice();
+  const unsubscribeUpdate = opts.update?.subscribe(renderUpdateNotice) ?? null;
   function menuItem(icon: DesignIcon, label: string, action: string, onClick: () => void, iconArt?: UiIconId): void {
     const button = createButton({ label, icon, iconArt, variant: 'secondary', onClick: () => { menuDlg.dialog.close(); onClick(); } });
     button.dataset.action = action;
@@ -1215,6 +1250,7 @@ export function createLobbyScreen(opts: LobbyOptions): LobbyView {
     },
     destroy() {
       unsubscribe();
+      unsubscribeUpdate?.();
       growthHelp.destroy();
     },
   };

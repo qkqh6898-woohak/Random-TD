@@ -2,6 +2,7 @@
  * V2 마무리: 옛 금테 모양으로 남아 있던 창 5개가 V2 공용 팝업(rtd-popup-v2)으로 보이는지.
  *  업데이트(가짜 자바 다리) · 전투 기록(로비 메뉴) · 새 게임 확인(이어 할 판이 있을 때) · 등급 설명·피드백(전투 일시정지)
  *  412×915·320×640: 나무 테두리 + 크림 종이 본문, 창이 화면 안, 가로 넘침 없음, 버튼 44px 이상, 본문 글자 진한 잉크
+ * 업데이트 표시: [나중에] 뒤 로비 메뉴 단추 빨간 점 + 메뉴 맨 위 [새 버전 v… 받기] → 창 다시 열기 (다리 없는 브라우저는 표시 없음).
  * 스크린샷 (deviceScaleFactor 1, SAVE_SCREENS=1일 때만): docs/screens/V2-dialog-{update,records,new-game,grade-guide,feedback}.png (412)
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -85,6 +86,21 @@ for (const size of SIZES) {
       await shot(page, 'update');
       await page.getByTestId('update-later').click();
       await expect(dlg).toBeHidden();
+      // 업데이트 표시: [나중에] 뒤 메뉴 단추에 빨간 점 → 메뉴 맨 위 '새 버전 v… 받기' → 창이 다시 열린다
+      const menu = page.locator('[data-action="lobby-menu"]');
+      await expect(menu.locator('.rtd-notification')).toBeVisible();
+      await expect(menu).toHaveAttribute('aria-label', '메뉴 · 새 버전 v0.1.24');
+      await openLobbyMenu(page);
+      await page.locator('[data-action="app-update"]').click();
+      await expect(dlg).toBeVisible();
+      await expect(page.getByTestId('update-title')).toHaveText('새 버전 v0.1.24이 나왔어요 (지금 v0.1.23)');
+    });
+
+    test('업데이트 다리가 없으면(브라우저) 메뉴에 새 버전 표시가 없다', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.locator('[data-action="lobby-menu"] .rtd-notification')).toBeHidden();
+      await openLobbyMenu(page);
+      await expect(page.locator('[data-action="app-update"]')).toHaveCount(0);
     });
 
     test('전투 기록 창', async ({ page }) => {

@@ -44,12 +44,13 @@ export type UpdateState =
   | { kind: 'verifying'; offer: UpdateOffer }
   | { kind: 'installing'; offer: UpdateOffer; confirm: boolean }
   | { kind: 'installed' }
-  /** [나중에]·[취소]·뒤로 가기 — 이번 실행에서는 다시 묻지 않는다 */
-  | { kind: 'dismissed' }
+  /** [나중에]·[취소]·뒤로 가기 — 이번 실행에서는 스스로 다시 묻지 않는다.
+   *  pending = 닫은 새 버전 (로비 메뉴의 '새 버전' 표시 → reopen으로 다시 열기). `offer`가 아닌 이름이라 진행 중 상태로 보이지 않는다 */
+  | { kind: 'dismissed'; pending?: UpdateOffer }
   /** during: 'check' = 시작할 때 확인 실패(조용히), 'update' = 사람이 누른 업데이트 중 실패(알림) */
   | { kind: 'error'; code: UpdateErrorCode; during: 'check' | 'update' };
 
-export type UpdateAction = { type: 'check' } | { type: 'later' } | { type: 'cancel' } | { type: 'native'; event: NativeUpdateEvent };
+export type UpdateAction = { type: 'check' } | { type: 'later' } | { type: 'cancel' } | { type: 'reopen' } | { type: 'native'; event: NativeUpdateEvent };
 
 const SEMVER = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
 const ERROR_CODES: readonly UpdateErrorCode[] = ['network', 'release', 'digest', 'permission', 'install', 'aborted', 'bridge'];
@@ -95,14 +96,29 @@ function offerOf(s: UpdateState): UpdateOffer | null {
   return 'offer' in s ? s.offer : null;
 }
 
+/** 닫음: 새 버전 정보가 있으면 pending으로 남긴다 (설치 화면에서 물러난 경우도 — 다시 열면 처음부터) */
+function dismiss(s: UpdateState): UpdateState {
+  const offer = offerOf(s);
+  return offer ? { kind: 'dismissed', pending: offer } : { kind: 'dismissed' };
+}
+
+/** 로비에 '새 버전' 표시를 할 버전 (닫은 새 버전이 있을 때만) */
+export function pendingVersion(s: UpdateState): string | null {
+  return s.kind === 'dismissed' && s.pending ? s.pending.version : null;
+}
+
 /** 상태 기계 (순수). 맞지 않는 때 온 사건은 무시한다 (같은 상태 객체를 돌려줌). */
 export function reduceUpdate(s: UpdateState, a: UpdateAction): UpdateState {
   if (a.type === 'check') return s.kind === 'idle' ? { kind: 'checking' } : s;
   if (a.type === 'later') {
-    return s.kind === 'available' || s.kind === 'permission' || s.kind === 'installing' || s.kind === 'error' ? { kind: 'dismissed' } : s;
+    return s.kind === 'available' || s.kind === 'permission' || s.kind === 'installing' || s.kind === 'error' ? dismiss(s) : s;
   }
   if (a.type === 'cancel') {
-    return s.kind === 'downloading' || s.kind === 'verifying' || s.kind === 'permission' || s.kind === 'available' ? { kind: 'dismissed' } : s;
+    return s.kind === 'downloading' || s.kind === 'verifying' || s.kind === 'permission' || s.kind === 'available' ? dismiss(s) : s;
+  }
+  if (a.type === 'reopen') {
+    // 닫은 새 버전을 사람이 다시 엶 → 처음 알림과 같은 '새 버전이 있음'
+    return s.kind === 'dismissed' && s.pending ? { kind: 'available', offer: s.pending } : s;
   }
   const e = a.event;
   const offer = offerOf(s);
@@ -128,7 +144,7 @@ export function reduceUpdate(s: UpdateState, a: UpdateAction): UpdateState {
     case 'installed':
       return s.kind === 'installing' ? { kind: 'installed' } : s;
     case 'cancelled':
-      return s.kind === 'dismissed' ? s : offer ? { kind: 'dismissed' } : s;
+      return s.kind === 'dismissed' ? s : offer ? dismiss(s) : s;
     case 'error':
       if (s.kind === 'checking') return { kind: 'error', code: e.code, during: 'check' };
       if (offer) return { kind: 'error', code: e.code, during: 'update' };
