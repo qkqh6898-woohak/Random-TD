@@ -7,6 +7,7 @@
  * <dialog>라 안드로이드 뒤로 가기(nativeBack)·Esc가 닫는다. UI 루트가 pointer-events none이라 창에서 다시 켠다(src/ui/screens/feedback.css — main.ts가 불러옴).
  */
 import { h } from '../dom';
+import '../design-system/popupV2.css';
 import { uiIcon } from '../uiIcons';
 import type { ReplayFile } from '../../sim/replay';
 import {
@@ -121,11 +122,11 @@ export function createFeedbackDialog(opts: FeedbackDialogOptions): FeedbackDialo
 
   const dialog = h(
     'dialog',
-    { class: 'title-dialog lobby-dialog feedback-dialog', attrs: { 'aria-labelledby': 'feedback-title', 'data-testid': 'feedback-dialog' } },
-    h('header', { class: 'lobby-dialog-head' }, h('h2', { attrs: { id: 'feedback-title' }, text: '💬 피드백 보내기' }), close),
+    { class: 'rtd-v2 rtd-popup-v2 title-dialog lobby-dialog feedback-dialog', attrs: { 'aria-labelledby': 'feedback-title', 'data-testid': 'feedback-dialog' } },
+    h('header', { class: 'lobby-dialog-head rtd-popup-head' }, h('h2', { attrs: { id: 'feedback-title' }, text: '💬 피드백 보내기' }), close),
     h(
       'div',
-      { class: 'lobby-dialog-body feedback-body' },
+      { class: 'lobby-dialog-body feedback-body rtd-popup-body' },
       h('p', { class: 'feedback-intro', text: '불편한 점이나 바라는 점을 짧게 적어 주세요. [보내기]를 누르면 GitHub 새 이슈 화면이 열려요.' }),
       h('div', { class: 'feedback-cats', attrs: { role: 'radiogroup', 'aria-label': '분류' } }, ...catButtons),
       h('label', { class: 'feedback-label', attrs: { for: 'feedback-text' } }, h('span', { text: '내용' }), count),

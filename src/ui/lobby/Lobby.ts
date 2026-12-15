@@ -305,11 +305,11 @@ export function createLobbyScreen(opts: LobbyOptions): LobbyView {
     const ok = h('button', { class: 'btn btn-primary', text: '새 게임 시작', attrs: { type: 'button', 'data-testid': 'new-game-ok' } });
     confirmNew = h(
       'dialog',
-      { class: 'title-dialog title-confirm', attrs: { 'aria-labelledby': 'new-game-title', 'data-testid': 'new-game-dialog' } },
+      { class: 'rtd-v2 rtd-popup-v2 title-dialog title-confirm', attrs: { 'aria-labelledby': 'new-game-title', 'data-testid': 'new-game-dialog' } },
+      h('header', { class: 'rtd-popup-head' }, h('h2', { attrs: { id: 'new-game-title' }, text: '새 게임을 시작할까요?' })),
       h(
         'div',
-        { class: 'title-dialog-body' },
-        h('h2', { attrs: { id: 'new-game-title' }, text: '새 게임을 시작할까요?' }),
+        { class: 'title-dialog-body rtd-popup-body' },
         h('p', { text: `이어 하던 판(${saved.stage})은 지워져요.` }),
         h('div', { class: 'title-confirm-actions' }, cancel, ok),
       ),

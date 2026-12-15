@@ -5,6 +5,7 @@
  */
 import type { BattleRecord } from '../../save/BattleRecords';
 import { h } from '../dom';
+import '../design-system/popupV2.css';
 
 export interface BossRecordRow {
   name: string;
@@ -95,11 +96,11 @@ export function createRecordsDialog(view: BattleRecordsView): HTMLDialogElement 
   const close = h('button', { class: 'btn records-close', text: '닫기', attrs: { type: 'button', 'data-testid': 'records-close' } });
   const dialog = h(
     'dialog',
-    { class: 'title-dialog records-dialog', attrs: { 'aria-labelledby': 'records-title', 'data-testid': 'records-dialog' } },
-    h('header', { class: 'records-header' }, h('h2', { attrs: { id: 'records-title' }, text: '전투 기록' }), close),
+    { class: 'rtd-v2 rtd-popup-v2 title-dialog records-dialog', attrs: { 'aria-labelledby': 'records-title', 'data-testid': 'records-dialog' } },
+    h('header', { class: 'records-header rtd-popup-head' }, h('h2', { attrs: { id: 'records-title' }, text: '전투 기록' }), close),
     h(
       'div',
-      { class: 'records-body' },
+      { class: 'records-body rtd-popup-body' },
       h(
         'p',
         { class: 'records-best' },

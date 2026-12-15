@@ -7,9 +7,10 @@
  * → (설치 권한이 없으면) 설명 + [설정 열기] → 내려받는 중 n% (진행 막대) [취소] → 확인 중 → 설치 화면 안내 [닫기]
  * 업데이트 중 실패는 창을 닫고 짧은 알림(toast) — 게임은 그대로. 시작할 때 확인 실패(오프라인 등)는 알리지 않는다.
  * 창은 타이틀이 보일 때만 연다 (확인이 늦게 끝나 이미 전투면, 타이틀로 돌아왔을 때). [나중에]·뒤로 가기 = 이번 실행에서는 다시 묻지 않음.
- * 타이틀 창(.title-dialog)과 같은 모양. 뒤로 가기는 nativeBack이 열린 <dialog>를 닫는다 → close 사건 → 나중에/취소.
+ * V2 공용 팝업(rtd-popup-v2, design-system/popupV2.css) 모양. 뒤로 가기는 nativeBack이 열린 <dialog>를 닫는다 → close 사건 → 나중에/취소.
  */
 import { h } from '../dom';
+import '../design-system/popupV2.css';
 import { UPDATE_SAVE_NOTE } from '../messages';
 import type { UpdateService } from '../../update/UpdateService';
 import { cleanNotes, errorMessage, formatMb, progressPercent, type UpdateState } from '../../update/updateModel';
@@ -36,8 +37,9 @@ export function mountUpdateDialog(service: UpdateService, host: UpdateDialogHost
   const actions = h('div', { class: 'title-confirm-actions' });
   const dialog = h(
     'dialog',
-    { class: 'title-dialog update-dialog', attrs: { 'aria-labelledby': 'update-title', 'data-testid': 'update-dialog' } },
-    h('div', { class: 'title-dialog-body' }, title, status, notes, progress, actions),
+    { class: 'rtd-v2 rtd-popup-v2 title-dialog update-dialog', attrs: { 'aria-labelledby': 'update-title', 'data-testid': 'update-dialog' } },
+    h('header', { class: 'rtd-popup-head' }, title),
+    h('div', { class: 'title-dialog-body rtd-popup-body' }, status, notes, progress, actions),
   );
   host.el.append(dialog);
 

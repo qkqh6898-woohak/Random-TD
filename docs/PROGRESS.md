@@ -2084,3 +2084,13 @@
 - **진행 중 판**: SIM_VERSION 2 → 4·데이터 지문 변경 → 업데이트 때 진행 중 판은 기존 정책대로 runId로 한 번 정산한 뒤 버린다(계정·재화·기록 유지, V3 탐험 진행도 같은 정산에서 한 번).
 - **검사 (이 트리 그대로)**: `npm test` 130파일 1,958 통과 · 4 건너뜀, `npm run check`, `npm run build`, `npm run build:single`(17.68MB), `bash android/check-java.sh`, `npm run bot:first-boss`(지금 데이터 A 20/20·37.1초, B 20/20·26.7초 — v0.1.22와 같음). 전체 E2E는 위 V3 P3 절(코드 76ccb5b — 이후 바뀐 것은 PROGRESS·버전 문자열뿐).
 - **실기기 확인 전**: 화면은 헤드리스 Chromium만. 휴대폰에서 로비 머리줄 [🧭 탐험]·[유물], 진열장·탐험 창, 영웅 상세 마일스톤 띠를 확인해 주세요.
+
+## V2 마무리 — 옛 모양으로 남은 창 5개를 V2 팝업으로 (갈래 `docs/v2-dialogs-plan`, main 5a75d70에서, Claude)
+
+> 사용자 승인(2026-12-15): `docs/tasks/v2-dialogs/plan.md` 1번(창 5개 모양 변경, 의존성 설치 포함). 업데이트 표시 추가·오래된 초안 PR 닫기는 아직 답 없음 → 하지 않음. main 병합은 "병합 승인" 뒤에.
+
+- **바꾼 것**: 공용 `src/ui/design-system/popupV2.css`(`dialog.rtd-popup-v2.rtd-popup-v2` — 나무 테두리·흰 제목 머리줄·크림 종이 본문·노랑/남색 버튼, PR-F 로비 팝업과 같은 값). 업데이트·전투 기록·피드백·등급 설명·새 게임 확인 창에 `rtd-v2 rtd-popup-v2` + 머리줄 `rtd-popup-head`·본문 `rtd-popup-body`. 업데이트·새 게임 확인 창은 제목을 본문에서 머리줄로 옮김. 업데이트 진행 막대는 로딩과 같은 노란 사선.
+- **그대로 둔 것**: testid·문구·동작·`<dialog>` 초점/Esc/뒤로 가기, 옛 `.title-dialog`·`.records-*`·`.feedback-dialog`·`.gg-dialog` 규칙(지우지 않고 높은 특정도로 덮음). sim·저장·데이터 변경 0 → SIM_VERSION 그대로.
+- **새 시험**: `e2e/dialogs-v2.spec.ts` (412×915·320×640 × 창 5개 — 나무/종이/잉크 색, 화면 안, 가로 넘침 없음, 버튼 44px).
+- **검사**: `npm test` 130파일 1,958 통과·4 건너뜀, `npm run check`, `npm run build` 통과. **E2E 미실행**(이 작업 환경에 Chromium 없음 — CLAUDE.md상 `playwright install` 금지). 관련 E2E(update·feedback·fb24·a1·dialogs-v2)와 실제 화면 캡처는 Chromium이 있는 PC에서 돌려야 한다.
+- **남은 문제**: 화면을 눈으로 보지 못했다(색·크기는 CSS 값으로만 확인). `rtd-popup-in` 애니메이션 이름은 원래 어디에도 정의돼 있지 않아(PR-F detailsV2.css), 새 창은 있는 `rtd-popup-open`을 쓴다.

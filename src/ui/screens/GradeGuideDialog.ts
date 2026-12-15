@@ -4,6 +4,7 @@
  * 값은 gradeGuideModel(순수) — 여기서는 그리기만. <dialog>라 뒤로 가기(nativeBack)·Esc가 닫는다.
  */
 import { h } from '../dom';
+import '../design-system/popupV2.css';
 import type { GradeGuideModel } from './gradeGuideModel';
 
 export interface GradeGuideDialogView {
@@ -24,11 +25,11 @@ export function gradeGuideButton(view: GradeGuideDialogView): HTMLButtonElement 
 /** model은 열 때마다 부른다 (판 위 재료·발견 기록이 바뀌므로) */
 export function createGradeGuideDialog(model: () => GradeGuideModel): GradeGuideDialogView {
   const close = h('button', { class: 'btn lobby-close gg-close', text: '닫기', attrs: { type: 'button', 'data-testid': 'grade-guide-close' } });
-  const body = h('div', { class: 'lobby-dialog-body gg-body', attrs: { 'data-testid': 'grade-guide-body' } });
+  const body = h('div', { class: 'lobby-dialog-body gg-body rtd-popup-body', attrs: { 'data-testid': 'grade-guide-body' } });
   const dialog = h(
     'dialog',
-    { class: 'title-dialog lobby-dialog gg-dialog', attrs: { 'aria-labelledby': 'gg-title', 'data-testid': 'grade-guide-dialog' } },
-    h('header', { class: 'lobby-dialog-head' }, h('h2', { attrs: { id: 'gg-title' }, text: '📘 등급·조합 설명' }), close),
+    { class: 'rtd-v2 rtd-popup-v2 title-dialog lobby-dialog gg-dialog', attrs: { 'aria-labelledby': 'gg-title', 'data-testid': 'grade-guide-dialog' } },
+    h('header', { class: 'lobby-dialog-head rtd-popup-head' }, h('h2', { attrs: { id: 'gg-title' }, text: '📘 등급·조합 설명' }), close),
     body,
   );
   close.addEventListener('click', () => dialog.close());
