@@ -22,6 +22,7 @@
 import { h } from '../dom';
 import { GRADE_NAMES } from '../../data/grades';
 import { assetUrl } from '../../assets';
+import '../design-system/popupV2.css';
 import { createButton, createNotificationDot, createGradeCard, createNumberBadge, createPopup, createUpgradeArrow, createCurrencyBar, createIcon, createProgress, formatCompactNumber, loadDesignFont, type DesignIcon } from '../design-system';
 import { availableSpeeds, nextSpeed } from '../hud/speed';
 import './lobbyV2.css';

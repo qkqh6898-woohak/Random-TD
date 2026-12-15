@@ -96,10 +96,12 @@ function offerOf(s: UpdateState): UpdateOffer | null {
   return 'offer' in s ? s.offer : null;
 }
 
-/** 닫음: 새 버전 정보가 있으면 pending으로 남긴다 (설치 화면에서 물러난 경우도 — 다시 열면 처음부터) */
+/** 닫음: 새 버전 정보가 있으면 pending으로 남긴다 (다시 열기용).
+ *  설치 화면을 연 뒤 닫은 것은 남기지 않는다 — 자바(Updater)는 설치 단계에서 startUpdate를 무시하므로 다시 열어도 단추가 듣지 않는다.
+ *  (받는 중 [취소] 직후 바로 다시 열면 자바의 늦은 progress·cancelled가 다시 연 창에 닿을 수 있다 — 몇 번 눌러야 해서 드묾) */
 function dismiss(s: UpdateState): UpdateState {
   const offer = offerOf(s);
-  return offer ? { kind: 'dismissed', pending: offer } : { kind: 'dismissed' };
+  return offer && s.kind !== 'installing' ? { kind: 'dismissed', pending: offer } : { kind: 'dismissed' };
 }
 
 /** 로비에 '새 버전' 표시를 할 버전 (닫은 새 버전이 있을 때만) */

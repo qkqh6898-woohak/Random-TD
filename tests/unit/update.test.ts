@@ -161,11 +161,11 @@ describe('상태 기계 (reduceUpdate)', () => {
     expect(later).toEqual({ kind: 'dismissed', pending: OFFER });
     expect(pendingVersion(later)).toBe(OFFER.version);
     expect(reduceUpdate(later, { type: 'reopen' })).toEqual({ kind: 'available', offer: OFFER });
-    // 받는 중 취소·설치 화면 닫기도 다시 열 수 있다
+    // 받는 중 취소는 다시 열 수 있다. 설치 화면 [닫기]는 남기지 않는다 (자바가 설치 단계에서 startUpdate를 무시)
     const dl: UpdateState = { kind: 'downloading', offer: OFFER, received: 1, total: 2 };
     expect(pendingVersion(reduceUpdate(dl, { type: 'cancel' }))).toBe(OFFER.version);
     const inst: UpdateState = { kind: 'installing', offer: OFFER, confirm: true };
-    expect(pendingVersion(reduceUpdate(inst, { type: 'later' }))).toBe(OFFER.version);
+    expect(pendingVersion(reduceUpdate(inst, { type: 'later' }))).toBeNull();
     // 새 버전이 없던 닫힘·다른 상태에서는 reopen이 아무것도 하지 않는다
     const plain: UpdateState = { kind: 'dismissed' };
     expect(reduceUpdate(plain, { type: 'reopen' })).toBe(plain);

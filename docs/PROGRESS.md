@@ -2099,7 +2099,7 @@
 
 - **무엇**: 업데이트 창에서 [나중에]·[취소]·뒤로 가기로 닫아도 새 버전을 다시 열 길이 생김. 로비 머리줄 [메뉴] 단추에 빨간 점(`rtd-notification`, 이름 '메뉴 · 새 버전 v…'), 메뉴 맨 위 노란 [새 버전 v… 받기](`data-action="app-update"`) → 업데이트 창이 다시 뜬다. 다리 없는 브라우저는 점·항목 없음.
 - **어떻게**: `updateModel` — `dismissed`가 닫은 새 버전을 `pending`으로 남긴다(`offer`가 아닌 이름이라 기존 `'offer' in s` 검사는 그대로 '진행 중 아님'), 새 동작 `reopen`(dismissed+pending → available), `pendingVersion(s)`. `UpdateService.reopen()`(다리를 다시 부르지 않음). `Lobby`에 선택 옵션 `update?: LobbyUpdateNotice`(pending·subscribe·open, destroy에서 구독 해제), `Boot`가 `ctx.update`로 채운다. 창(`UpdateDialog`)은 그대로 — 타이틀에서 available이 되면 연다.
-- 늦게 온 자바 사건은 여전히 무시(`pending`은 offerOf에 안 잡힘). 업데이트 중 실패(error) 뒤 [나중에]는 pending 없음(기존과 같음).
+- 늦게 온 자바 사건은 여전히 무시(`pending`은 offerOf에 안 잡힘). pending을 남기지 않는 때: 설치 화면 뒤 [닫기](자바 `Updater`가 설치 단계에서 startUpdate를 무시 → 다시 열어도 단추가 안 들음), 업데이트 중 실패(error) 뒤. 독립 검토 메모: 받는 중 [취소] 직후 곧바로 다시 열면 자바의 늦은 progress·cancelled가 다시 연 창에 닿을 수 있음(드묾, 남은 문제).
 - **오래된 초안 PR 닫음**: #74·#77·#78·#80·#81 — 머리 커밋 18741cf·c12af1f·5de156b·d55cb2b·9667e43이 모두 main 조상(첫 태그 android-v0.1.21) 확인 뒤 닫음(병합 표시 없이, 갈래는 남김).
 - **검사**: 단위 `update.test` +2(pending·reopen, 서비스 reopen) → 전체 130파일 1960 통과 | 4 건너뜀, `npm run check` 통과, `npm run build` 통과. **E2E 미실행**(이 환경에 Chromium 없음) — `dialogs-v2.spec`에 '[나중에] 뒤 메뉴 점 → 다시 열기'·'브라우저는 표시 없음' 추가. sim 변경 없음 → SIM_VERSION 그대로.
 
